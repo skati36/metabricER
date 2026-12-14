@@ -1,0 +1,27 @@
+Package: metabricER
+Type: Package
+Title: Predict Oestrogen Receptor Status from METABRIC Expression and Clinical Data
+Version: 0.1.0
+Authors@R:
+    person("Jiaqi", "Zhang", email = "Jiaqi.Zhang2302@student.xjtlu.edu.cn",
+           role = c("aut", "cre"))
+Description: Provides a reproducible interface to a pre-trained XGBoost
+    classifier that predicts oestrogen receptor (ER) status in breast cancer
+    from bulk transcriptome and routine clinical variables. The package bundles
+    the fitted model together with its preprocessing specification and exposes
+    functions that accept a data frame of features and return predicted classes
+    or probabilities.
+License: MIT + file LICENSE
+Encoding: UTF-8
+Roxygen: list(markdown = TRUE)
+URL: https://github.com/skati36/metabricER
+BugReports: https://github.com/skati36/metabricER/issues
+Imports:
+    stats,
+    xgboost
+Suggests:
+    testthat (>= 3.0.0),
+    knitr,
+    rmarkdown
+Config/testthat/edition: 3
+Config/roxygen2/version: 8.1.1
