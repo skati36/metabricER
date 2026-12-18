@@ -4,7 +4,8 @@
 #' data frame of METABRIC features and returns predicted ER status.
 #'
 #' @param new_data A data frame with one row per patient and the columns
-#'   listed by [model_info()]. Extra columns are ignored.
+#'   listed by [model_info()]. Every row must be a complete record. Extra
+#'   columns are ignored.
 #' @param type Character string. `"class"` (the default) returns the predicted
 #'   ER status as a factor with levels `"Negative"` and `"Positive"`.
 #'   `"prob"` returns the predicted probability of the positive class
@@ -20,12 +21,13 @@
 #' probabilities.
 #'
 #' @details
-#' Categorical features are matched to the factor levels used during training.
-#' Values that are missing or not in the training levels are mapped to the
-#' first training level, with a warning that reports how many values were
-#' changed. Numeric features are coerced to numeric; values that cannot be
-#' coerced raise an error. Missing numeric values are passed to XGBoost, which
-#' handles them as missing inputs.
+#' Every row must be a complete record. Missing values (`NA` or blank strings)
+#' in any required column raise an error, as do values that are not valid
+#' levels of a categorical feature. Categorical variables accept only the
+#' training levels returned by [model_info()]; `"Unknown"` is a valid level for
+#' some variables and must be supplied explicitly where needed. The function
+#' does not impute or silently remap values at prediction time, matching the
+#' Shiny application.
 #'
 #' @examples
 #' example_input <- read.csv(system.file("extdata", "example_input.csv",

@@ -90,17 +90,44 @@
          call. = FALSE)
   }
 
-  numeric_features <- setdiff(bundle$features, names(bundle$xlev))
-  for (feature in numeric_features) {
+  for (feature in bundle$features) {
     values <- new_data[[feature]]
-    if (is.factor(values)) {
-      values <- as.character(values)
-    }
-    converted <- suppressWarnings(as.numeric(values))
-    invalid <- is.na(converted) & !is.na(values)
 
-    if (any(invalid)) {
-      stop("Column `", feature, "` must be numeric.", call. = FALSE)
+    if (feature %in% names(bundle$xlev)) {
+      allowed <- bundle$xlev[[feature]]
+      text <- as.character(values)
+      missing <- is.na(text) | text == ""
+
+      if (any(missing)) {
+        stop("Column `", feature, "` contains ", sum(missing),
+             " missing value(s); complete records are required (no imputation ",
+             "is performed at prediction time).", call. = FALSE)
+      }
+
+      unknown <- setdiff(unique(text), allowed)
+      if (length(unknown) > 0) {
+        stop("Column `", feature, "` contains value(s) not in the training ",
+             "levels: ", paste(unknown, collapse = ", "),
+             ".\nAllowed levels: ", paste(allowed, collapse = ", "),
+             call. = FALSE)
+      }
+    } else {
+      if (is.factor(values)) {
+        values <- as.character(values)
+      }
+      converted <- suppressWarnings(as.numeric(values))
+      invalid <- is.na(converted) & !is.na(values)
+
+      if (any(invalid)) {
+        stop("Column `", feature, "` must be numeric.", call. = FALSE)
+      }
+
+      missing <- is.na(converted)
+      if (any(missing)) {
+        stop("Column `", feature, "` contains ", sum(missing),
+             " missing value(s); complete records are required (no imputation ",
+             "is performed at prediction time).", call. = FALSE)
+      }
     }
   }
 
@@ -112,18 +139,10 @@
 
   for (feature in bundle$features) {
     if (feature %in% names(bundle$xlev)) {
-      allowed <- bundle$xlev[[feature]]
-      values <- as.character(prepared[[feature]])
-      changed <- is.na(values) | !(values %in% allowed)
-
-      if (any(changed)) {
-        warning("Column `", feature, "`: ", sum(changed),
-                " value(s) missing or not in the training levels; mapped to `",
-                allowed[[1]], "`.", call. = FALSE)
-        values[changed] <- allowed[[1]]
-      }
-
-      prepared[[feature]] <- factor(values, levels = allowed)
+      prepared[[feature]] <- factor(
+        as.character(prepared[[feature]]),
+        levels = bundle$xlev[[feature]]
+      )
     } else {
       values <- prepared[[feature]]
       if (is.factor(values)) {

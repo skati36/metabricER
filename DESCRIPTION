@@ -1,7 +1,7 @@
 Package: metabricER
 Type: Package
 Title: Predict Oestrogen Receptor Status from METABRIC Expression and Clinical Data
-Version: 0.1.0
+Version: 0.1.1
 Authors@R:
     person("Jiaqi", "Zhang", email = "Jiaqi.Zhang2302@student.xjtlu.edu.cn",
            role = c("aut", "cre"))

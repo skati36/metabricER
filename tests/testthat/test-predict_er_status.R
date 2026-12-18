@@ -63,13 +63,12 @@ test_that("missing columns are reported by name", {
   expect_error(predict_er_status(input), "gata3")
 })
 
-test_that("unknown factor levels are mapped with a warning", {
+test_that("unseen factor levels are rejected with an informative error", {
   input <- example_input()
   input$cellularity[1] <- "Not a training level"
 
-  expect_warning(out <- predict_er_status(input), "mapped to")
-  expect_length(out, nrow(input))
-  expect_false(anyNA(out))
+  expect_error(predict_er_status(input), "not in the training levels")
+  expect_error(predict_er_status(input), "Allowed levels")
 })
 
 test_that("non-data-frame input is rejected", {
@@ -84,12 +83,31 @@ test_that("non-numeric values in numeric columns are rejected", {
   expect_error(predict_er_status(input), "must be numeric")
 })
 
-test_that("missing numeric values are accepted", {
+test_that("missing numeric values are rejected", {
   input <- example_input()
   input$tumor_size[1] <- NA
 
+  expect_error(predict_er_status(input), "missing value")
+})
+
+test_that("missing categorical values are rejected", {
+  input <- example_input()
+  input$tumor_stage[1] <- NA
+  expect_error(predict_er_status(input), "missing value")
+
+  input <- example_input()
+  input$cellularity[1] <- ""
+  expect_error(predict_er_status(input), "missing value")
+})
+
+test_that("explicit Unknown is accepted only where it is a training level", {
+  input <- example_input()
+  input$tumor_stage[1] <- "Unknown"
   expect_length(predict_er_status(input), nrow(input))
-  expect_false(anyNA(predict_er_status(input)))
+
+  input <- example_input()
+  input$inferred_menopausal_state[1] <- "Unknown"
+  expect_error(predict_er_status(input), "not in the training levels")
 })
 
 test_that("factor columns are accepted", {

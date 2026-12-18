@@ -21,8 +21,18 @@ remotes::install_github("skati36/metabricER")
 
 The function needs the 66 feature columns listed by `model_info()`: 49
 gene expression z-scores, 1 mutation indicator and 16 clinical
-variables. Anything missing raises an error rather than failing
-silently.
+variables. Every row must be a complete record. Three cases are reported
+separately:
+
+- **Missing columns** raise an error listing the absent column names.
+- **Missing values** (`NA` or blank strings) in any required column
+  raise an error; the package performs no imputation at prediction time.
+- **Unseen category levels** raise an error listing the allowed training
+  levels. `"Unknown"` is accepted only for variables where it is a
+  training level (see `model_info()$feature_levels`).
+
+This matches the Shiny application, which also requires complete
+records.
 
 ``` r
 library(metabricER)
@@ -120,11 +130,12 @@ Curtis, C. et al. (2012). The genomic and transcriptomic architecture of
 
 ## Notes
 
-- The bundled model is about 55 KB and must not be retrained; the Shiny
-  application uses the same file.
-- Inputs are matched to the training factor levels stored in the bundle,
-  so unseen category values are mapped to the first training level with
-  a warning.
+- The package ships the same fitted XGBoost model as the Shiny
+  application, re-packaged as a self-contained 55 KB bundle; the
+  original ML export is 64 KB. Neither copy is retrained.
+- Inputs must match the training factor levels stored in the bundle;
+  missing values and unseen category levels raise an error rather than
+  being remapped, matching the Shiny application.
 - The model was fitted with R 4.5.0 and xgboost 3.2.1.1.
 
 ## License

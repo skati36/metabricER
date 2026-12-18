@@ -8,7 +8,8 @@ predict_er_status(new_data, type = c("class", "prob"), threshold = NULL)
 }
 \arguments{
 \item{new_data}{A data frame with one row per patient and the columns
-listed by \code{\link[=model_info]{model_info()}}. Extra columns are ignored.}
+listed by \code{\link[=model_info]{model_info()}}. Every row must be a complete record. Extra
+columns are ignored.}
 
 \item{type}{Character string. \code{"class"} (the default) returns the predicted
 ER status as a factor with levels \code{"Negative"} and \code{"Positive"}.
@@ -30,12 +31,13 @@ Applies the pre-trained XGBoost classifier bundled with this package to a
 data frame of METABRIC features and returns predicted ER status.
 }
 \details{
-Categorical features are matched to the factor levels used during training.
-Values that are missing or not in the training levels are mapped to the
-first training level, with a warning that reports how many values were
-changed. Numeric features are coerced to numeric; values that cannot be
-coerced raise an error. Missing numeric values are passed to XGBoost, which
-handles them as missing inputs.
+Every row must be a complete record. Missing values (\code{NA} or blank strings)
+in any required column raise an error, as do values that are not valid
+levels of a categorical feature. Categorical variables accept only the
+training levels returned by \code{\link[=model_info]{model_info()}}; \code{"Unknown"} is a valid level for
+some variables and must be supplied explicitly where needed. The function
+does not impute or silently remap values at prediction time, matching the
+Shiny application.
 }
 \examples{
 example_input <- read.csv(system.file("extdata", "example_input.csv",
